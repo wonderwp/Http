@@ -28,7 +28,7 @@ class WpRequester extends AbstractRequester
             (string) $request->getUri(),
             $request->getHeaders(),
             $request->getBody(),
-            $this->defaultArgs
+            array_merge($this->defaultArgs, $request->getOptions())
         );
     }
 

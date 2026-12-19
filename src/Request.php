@@ -12,6 +12,14 @@ class Request
     protected $headers;
     /** @var null|string */
     protected $body;
+    /**
+     * Transport options for this request only (WP_Http::request() arguments for WpRequester),
+     * e.g. ['timeout' => 15, 'reject_unsafe_urls' => true, 'limit_response_size' => 1048576].
+     * Method, headers and body are never read from here.
+     *
+     * @var array
+     */
+    protected $options = [];
 
     /**
      * Request constructor.
@@ -118,6 +126,26 @@ class Request
     public function setBody($body)
     {
         $this->body = $body;
+
+        return $this;
+    }
+
+    /**
+     * @return array
+     */
+    public function getOptions()
+    {
+        return $this->options;
+    }
+
+    /**
+     * @param array $options
+     *
+     * @return static
+     */
+    public function setOptions(array $options)
+    {
+        $this->options = $options;
 
         return $this;
     }
