@@ -4,119 +4,121 @@ namespace WonderWp\Component\Http;
 
 class Response
 {
-    /** @var int */
-    protected $status;
-    /** @var string */
-    protected $message;
-    /** @var null|string */
-    protected $body;
-    /** @var array */
-    protected $headers;
+    protected int $status;
+    protected string $message;
+    protected string|array|null $body;
+    protected array $headers;
+    protected ?\WP_Error $error;
+    protected ?string $redirectedTo;
 
     /**
      * Response constructor.
      *
-     * @param int         $status
-     * @param string      $message
-     * @param null|string $body
-     * @param array       $headers
+     * @param \WP_Error|null $error        Set when the call failed before any response was received (DNS, timeout,
+     *                                     a rejected URL…): getStatus() still reports 500 for backward
+     *                                     compatibility, but getBody() is null instead of this object.
+     * @param string|null    $redirectedTo The last cross-origin redirect destination followed during this call,
+     *                                     if any; null when every redirect (if there was one) stayed on the
+     *                                     same origin.
      */
-    public function __construct($status, $message = '', array $headers = array(), $body = null)
-    {
-        $this->status  = $status;
-        $this->message = $message;
-        $this->body    = $body;
-        $this->headers = $headers;
+    public function __construct(
+        int $status,
+        string $message = '',
+        array $headers = array(),
+        string|array|null $body = null,
+        ?\WP_Error $error = null,
+        ?string $redirectedTo = null
+    ) {
+        $this->status       = $status;
+        $this->message      = $message;
+        $this->body         = $body;
+        $this->headers      = $headers;
+        $this->error        = $error;
+        $this->redirectedTo = $redirectedTo;
     }
 
-    /**
-     * @return bool
-     */
-    public function isInfo()
+    public function isInfo(): bool
     {
         return $this->getStatus() >= 100 && $this->getStatus() < 200;
     }
 
-    /**
-     * @return bool
-     */
-    public function isOk()
+    public function isOk(): bool
     {
         return $this->getStatus() >= 200 && $this->getStatus() < 300;
     }
 
-    /**
-     * @return bool
-     */
-    public function isRedirect()
+    public function isRedirect(): bool
     {
         return $this->getStatus() >= 300 && $this->getStatus() < 400;
     }
 
-    /**
-     * @return bool
-     */
-    public function isClientError()
+    public function isClientError(): bool
     {
         return $this->getStatus() >= 400 && $this->getStatus() < 500;
     }
 
-    /**
-     * @return bool
-     */
-    public function isServerError()
+    public function isServerError(): bool
     {
         return $this->getStatus() >= 500 && $this->getStatus() < 600;
     }
 
-    /**
-     * @return bool
-     */
-    public function isError()
+    public function isError(): bool
     {
         return $this->isClientError() || $this->isServerError();
     }
 
-    /**
-     * @return int
-     */
-    public function getStatus()
+    public function getStatus(): int
     {
         return $this->status;
     }
 
-    /**
-     * @return string
-     */
-    public function getMessage()
+    public function getMessage(): string
     {
         return $this->message;
     }
 
-    /**
-     * @return null|string
-     */
-    public function getBody()
+    public function getBody(): string|array|null
     {
         return $this->body;
     }
 
-    /**
-     * @return array
-     */
-    public function getHeaders()
+    public function getHeaders(): array
     {
         return $this->headers;
     }
 
     /**
-     * @param string      $header
-     * @param string|null $default
+     * @param string $header
+     * @param mixed  $default
      *
-     * @return string|null
+     * @return string|string[]|null
      */
     public function getHeader($header, $default = null)
     {
-        return array_key_exists($header, $this->headers) ? $this->headers[$header] : $default;
+        $needle = strtolower($header);
+        foreach ($this->headers as $name => $value) {
+            if (strtolower((string) $name) === $needle) {
+                return $value;
+            }
+        }
+
+        return $default;
+    }
+
+    /** True when the call failed before any response was received (network error, rejected URL…). */
+    public function isNetworkError(): bool
+    {
+        return null !== $this->error;
+    }
+
+    public function getError(): ?\WP_Error
+    {
+        return $this->error;
+    }
+
+    /** The last cross-origin redirect destination followed during this call, or null if there was none. */
+    public function getRedirectedTo(): ?string
+    {
+        return $this->redirectedTo;
     }
 }
