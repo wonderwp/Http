@@ -110,13 +110,20 @@ class Response
     }
 
     /**
-     * @param string      $header
-     * @param string|null $default
+     * @param string $header
+     * @param mixed  $default
      *
-     * @return string|null
+     * @return string|string[]|null
      */
     public function getHeader($header, $default = null)
     {
-        return array_key_exists($header, $this->headers) ? $this->headers[$header] : $default;
+        $needle = strtolower($header);
+        foreach ($this->headers as $name => $value) {
+            if (strtolower((string) $name) === $needle) {
+                return $value;
+            }
+        }
+
+        return $default;
     }
 }

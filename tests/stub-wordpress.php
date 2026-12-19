@@ -32,8 +32,14 @@ class WP_Http
 {
     public function request(string $url, array $args = [])
     {
+        $GLOBALS['wwp_test_http_calls'][] = ['url' => $url, 'args' => $args];
+
         if (!empty($GLOBALS['wwp_test_http_error_message'])) {
             return new WP_Error('http_request_failed', (string) $GLOBALS['wwp_test_http_error_message']);
+        }
+
+        if (!empty($GLOBALS['wwp_test_http_responses'])) {
+            return array_shift($GLOBALS['wwp_test_http_responses']);
         }
 
         return [

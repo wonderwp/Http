@@ -12,7 +12,7 @@ final class WpRequesterTest extends TestCase
 {
     protected function tearDown(): void
     {
-        unset($GLOBALS['wwp_test_http_error_message']);
+        unset($GLOBALS['wwp_test_http_error_message'], $GLOBALS['wwp_test_http_responses'], $GLOBALS['wwp_test_http_calls']);
     }
 
     public function testDoRequestMapsWpErrorTo500Response(): void
@@ -23,5 +23,22 @@ final class WpRequesterTest extends TestCase
 
         $this->assertSame(500, $response->getStatus());
         $this->assertSame('network down', $response->getMessage());
+    }
+
+    public function testDoRequestAcceptsResponseHeadersGivenAsPlainArray(): void
+    {
+        $GLOBALS['wwp_test_http_responses'] = [
+            [
+                'response' => ['code' => 200, 'message' => 'OK'],
+                'headers'  => ['Content-Type' => 'application/json'],
+                'body'     => '{}',
+            ],
+        ];
+
+        $requester = new WpRequester();
+        $response = $requester->doRequest(new Request('GET', 'https://example.test'));
+
+        $this->assertSame(200, $response->getStatus());
+        $this->assertSame('application/json', $response->getHeader('content-type'));
     }
 }
