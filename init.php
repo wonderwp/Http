@@ -1,9 +1,11 @@
 <?php
 
+defined('ABSPATH') || exit;
+
 use WonderWp\Component\DependencyInjection\Container;
 use WonderWp\Component\Http\WpRequester;
 
-add_action('wonderwp.loader.load', 'wwp_register_requester_definitions_towards_container', 10, 2);
+add_action('wonderwp.loader.load', 'wwp_register_requester_definitions_towards_container', 10, 1);
 
 function wwp_register_requester_definitions_towards_container(Container $container)
 {
