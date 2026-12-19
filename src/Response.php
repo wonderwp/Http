@@ -14,6 +14,8 @@ class Response
     protected $headers;
     /** @var \WP_Error|null */
     protected $error;
+    /** @var string|null */
+    protected $redirectedTo;
 
     /**
      * Response constructor.
@@ -22,17 +24,21 @@ class Response
      * @param string         $message
      * @param array          $headers
      * @param null|string    $body
-     * @param \WP_Error|null $error Set when the call failed before any response was received (DNS, timeout, a
-     *                              rejected URL…): getStatus() still reports 500 for backward compatibility,
-     *                              but getBody() is null instead of this object.
+     * @param \WP_Error|null $error        Set when the call failed before any response was received (DNS, timeout,
+     *                                     a rejected URL…): getStatus() still reports 500 for backward
+     *                                     compatibility, but getBody() is null instead of this object.
+     * @param string|null    $redirectedTo The last cross-origin redirect destination followed during this call,
+     *                                     if any; null when every redirect (if there was one) stayed on the
+     *                                     same origin.
      */
-    public function __construct($status, $message = '', array $headers = array(), $body = null, ?\WP_Error $error = null)
+    public function __construct($status, $message = '', array $headers = array(), $body = null, ?\WP_Error $error = null, ?string $redirectedTo = null)
     {
-        $this->status  = $status;
-        $this->message = $message;
-        $this->body    = $body;
-        $this->headers = $headers;
-        $this->error   = $error;
+        $this->status       = $status;
+        $this->message      = $message;
+        $this->body         = $body;
+        $this->headers      = $headers;
+        $this->error        = $error;
+        $this->redirectedTo = $redirectedTo;
     }
 
     /**
@@ -142,5 +148,11 @@ class Response
     public function getError(): ?\WP_Error
     {
         return $this->error;
+    }
+
+    /** The last cross-origin redirect destination followed during this call, or null if there was none. */
+    public function getRedirectedTo(): ?string
+    {
+        return $this->redirectedTo;
     }
 }
