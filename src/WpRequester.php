@@ -23,6 +23,13 @@ class WpRequester extends AbstractRequester
      */
     public function doRequest(Request $request)
     {
+        $invalid = self::findInvalidRequestPart($request);
+        if (null !== $invalid) {
+            $error = new \WP_Error('http_request_invalid', sprintf('Invalid HTTP %s: CR, LF, NUL or illegal characters.', $invalid));
+
+            return new Response(500, $error->get_error_message(), [], null, $error);
+        }
+
         return $this->followRedirects(
             strtoupper((string) $request->getMethod()),
             (string) $request->getUri(),
@@ -104,5 +111,21 @@ class WpRequester extends AbstractRequester
         $port   = (int) ($parts['port'] ?? ('https' === $scheme ? 443 : 80));
 
         return sprintf('%s://%s:%d', $scheme, $host, $port);
+    }
+
+    /** RFC 9110 token for the method and header names; no CR, LF or NUL allowed in a header value. */
+    protected static function findInvalidRequestPart(Request $request): ?string
+    {
+        $token = "/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/";
+        if (1 !== preg_match($token, (string) $request->getMethod())) {
+            return 'method';
+        }
+        foreach ($request->getHeaders() as $name => $value) {
+            if (1 !== preg_match($token, (string) $name) || !is_scalar($value) || 1 === preg_match("/[\r\n\0]/", (string) $value)) {
+                return 'header "' . preg_replace('/[^\x21-\x7e]/', '?', (string) $name) . '"';
+            }
+        }
+
+        return null;
     }
 }
