@@ -25,6 +25,28 @@ final class WpRequesterTest extends TestCase
         $this->assertSame('network down', $response->getMessage());
     }
 
+    public function testNetworkErrorIsFlaggedAndBodyIsNullInsteadOfWpError(): void
+    {
+        $GLOBALS['wwp_test_http_error_message'] = 'network down';
+        $requester = new WpRequester();
+        $response = $requester->doRequest(new Request('GET', 'https://example.test'));
+
+        $this->assertTrue($response->isNetworkError());
+        $this->assertTrue($response->isError());
+        $this->assertNull($response->getBody());
+        $this->assertInstanceOf(\WP_Error::class, $response->getError());
+        $this->assertSame('network down', $response->getError()->get_error_message());
+    }
+
+    public function testSuccessfulResponseIsNotANetworkError(): void
+    {
+        $requester = new WpRequester();
+        $response = $requester->doRequest(new Request('GET', 'https://example.test'));
+
+        $this->assertFalse($response->isNetworkError());
+        $this->assertNull($response->getError());
+    }
+
     public function testDoRequestAcceptsResponseHeadersGivenAsPlainArray(): void
     {
         $GLOBALS['wwp_test_http_responses'] = [

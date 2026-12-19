@@ -19,7 +19,7 @@ class WpRequester extends AbstractRequester
         ));
 
         if ($response instanceof \WP_Error) {
-            return new Response(500, $response->get_error_message(), [], $response);
+            return new Response(500, $response->get_error_message(), [], null, $response);
         }
 
         return new Response($response['response']['code'], $response['response']['message'], self::headersToArray($response['headers']), $response['body']);

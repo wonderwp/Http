@@ -12,21 +12,27 @@ class Response
     protected $body;
     /** @var array */
     protected $headers;
+    /** @var \WP_Error|null */
+    protected $error;
 
     /**
      * Response constructor.
      *
-     * @param int         $status
-     * @param string      $message
-     * @param null|string $body
-     * @param array       $headers
+     * @param int            $status
+     * @param string         $message
+     * @param array          $headers
+     * @param null|string    $body
+     * @param \WP_Error|null $error Set when the call failed before any response was received (DNS, timeout, a
+     *                              rejected URL…): getStatus() still reports 500 for backward compatibility,
+     *                              but getBody() is null instead of this object.
      */
-    public function __construct($status, $message = '', array $headers = array(), $body = null)
+    public function __construct($status, $message = '', array $headers = array(), $body = null, ?\WP_Error $error = null)
     {
         $this->status  = $status;
         $this->message = $message;
         $this->body    = $body;
         $this->headers = $headers;
+        $this->error   = $error;
     }
 
     /**
@@ -125,5 +131,16 @@ class Response
         }
 
         return $default;
+    }
+
+    /** True when the call failed before any response was received (network error, rejected URL…). */
+    public function isNetworkError(): bool
+    {
+        return null !== $this->error;
+    }
+
+    public function getError(): ?\WP_Error
+    {
+        return $this->error;
     }
 }
