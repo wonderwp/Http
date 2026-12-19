@@ -4,32 +4,24 @@ namespace WonderWp\Component\Http;
 
 class Request
 {
-    /** @var string */
-    protected $method;
-    /** @var string */
-    protected $uri;
+    protected string $method;
+    protected string $uri;
     /** @var string[] */
-    protected $headers;
-    /** @var null|string */
-    protected $body;
+    protected array $headers;
+    protected string|array|null $body;
     /**
      * Transport options for this request only (WP_Http::request() arguments for WpRequester),
      * e.g. ['timeout' => 15, 'reject_unsafe_urls' => true, 'limit_response_size' => 1048576].
      * Method, headers and body are never read from here.
-     *
-     * @var array
      */
-    protected $options = [];
+    protected array $options = [];
 
     /**
      * Request constructor.
      *
-     * @param string      $method
-     * @param string      $uri
-     * @param \string[]   $headers
-     * @param null|string $body
+     * @param string[] $headers
      */
-    public function __construct($method, $uri, array $headers = array(), $body = null)
+    public function __construct(string $method, string $uri, array $headers = array(), string|array|null $body = null)
     {
         $this->method  = $method;
         $this->uri     = $uri;
@@ -37,40 +29,24 @@ class Request
         $this->body    = $body;
     }
 
-    /**
-     * @return string
-     */
-    public function getMethod()
+    public function getMethod(): string
     {
         return $this->method;
     }
 
-    /**
-     * @param string $method
-     *
-     * @return static
-     */
-    public function setMethod($method)
+    public function setMethod(string $method): static
     {
         $this->method = $method;
 
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getUri()
+    public function getUri(): string
     {
         return $this->uri;
     }
 
-    /**
-     * @param string $uri
-     *
-     * @return static
-     */
-    public function setUri($uri)
+    public function setUri(string $uri): static
     {
         $this->uri = $uri;
 
@@ -78,19 +54,17 @@ class Request
     }
 
     /**
-     * @return \string[]
+     * @return string[]
      */
-    public function getHeaders()
+    public function getHeaders(): array
     {
         return $this->headers;
     }
 
     /**
-     * @param \string[] $headers
-     *
-     * @return static
+     * @param string[] $headers
      */
-    public function setHeaders(array $headers)
+    public function setHeaders(array $headers): static
     {
         $this->headers = $headers;
 
@@ -98,52 +72,34 @@ class Request
     }
 
     /**
-     * @param $header
-     * @param $value
-     *
-     * @return static
+     * @param string $header
+     * @param mixed  $value
      */
-    public function setHeader($header, $value)
+    public function setHeader($header, $value): static
     {
         $this->headers[$header] = $value;
 
         return $this;
     }
 
-    /**
-     * @return null|string
-     */
-    public function getBody()
+    public function getBody(): string|array|null
     {
         return $this->body;
     }
 
-    /**
-     * @param null|string $body
-     *
-     * @return static
-     */
-    public function setBody($body)
+    public function setBody(string|array|null $body): static
     {
         $this->body = $body;
 
         return $this;
     }
 
-    /**
-     * @return array
-     */
-    public function getOptions()
+    public function getOptions(): array
     {
         return $this->options;
     }
 
-    /**
-     * @param array $options
-     *
-     * @return static
-     */
-    public function setOptions(array $options)
+    public function setOptions(array $options): static
     {
         $this->options = $options;
 

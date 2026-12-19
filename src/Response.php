@@ -4,26 +4,16 @@ namespace WonderWp\Component\Http;
 
 class Response
 {
-    /** @var int */
-    protected $status;
-    /** @var string */
-    protected $message;
-    /** @var null|string */
-    protected $body;
-    /** @var array */
-    protected $headers;
-    /** @var \WP_Error|null */
-    protected $error;
-    /** @var string|null */
-    protected $redirectedTo;
+    protected int $status;
+    protected string $message;
+    protected string|array|null $body;
+    protected array $headers;
+    protected ?\WP_Error $error;
+    protected ?string $redirectedTo;
 
     /**
      * Response constructor.
      *
-     * @param int            $status
-     * @param string         $message
-     * @param array          $headers
-     * @param null|string    $body
      * @param \WP_Error|null $error        Set when the call failed before any response was received (DNS, timeout,
      *                                     a rejected URL…): getStatus() still reports 500 for backward
      *                                     compatibility, but getBody() is null instead of this object.
@@ -31,8 +21,14 @@ class Response
      *                                     if any; null when every redirect (if there was one) stayed on the
      *                                     same origin.
      */
-    public function __construct($status, $message = '', array $headers = array(), $body = null, ?\WP_Error $error = null, ?string $redirectedTo = null)
-    {
+    public function __construct(
+        int $status,
+        string $message = '',
+        array $headers = array(),
+        string|array|null $body = null,
+        ?\WP_Error $error = null,
+        ?string $redirectedTo = null
+    ) {
         $this->status       = $status;
         $this->message      = $message;
         $this->body         = $body;
@@ -41,82 +37,52 @@ class Response
         $this->redirectedTo = $redirectedTo;
     }
 
-    /**
-     * @return bool
-     */
-    public function isInfo()
+    public function isInfo(): bool
     {
         return $this->getStatus() >= 100 && $this->getStatus() < 200;
     }
 
-    /**
-     * @return bool
-     */
-    public function isOk()
+    public function isOk(): bool
     {
         return $this->getStatus() >= 200 && $this->getStatus() < 300;
     }
 
-    /**
-     * @return bool
-     */
-    public function isRedirect()
+    public function isRedirect(): bool
     {
         return $this->getStatus() >= 300 && $this->getStatus() < 400;
     }
 
-    /**
-     * @return bool
-     */
-    public function isClientError()
+    public function isClientError(): bool
     {
         return $this->getStatus() >= 400 && $this->getStatus() < 500;
     }
 
-    /**
-     * @return bool
-     */
-    public function isServerError()
+    public function isServerError(): bool
     {
         return $this->getStatus() >= 500 && $this->getStatus() < 600;
     }
 
-    /**
-     * @return bool
-     */
-    public function isError()
+    public function isError(): bool
     {
         return $this->isClientError() || $this->isServerError();
     }
 
-    /**
-     * @return int
-     */
-    public function getStatus()
+    public function getStatus(): int
     {
         return $this->status;
     }
 
-    /**
-     * @return string
-     */
-    public function getMessage()
+    public function getMessage(): string
     {
         return $this->message;
     }
 
-    /**
-     * @return null|string
-     */
-    public function getBody()
+    public function getBody(): string|array|null
     {
         return $this->body;
     }
 
-    /**
-     * @return array
-     */
-    public function getHeaders()
+    public function getHeaders(): array
     {
         return $this->headers;
     }

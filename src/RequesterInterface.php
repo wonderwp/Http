@@ -11,74 +11,19 @@ interface RequesterInterface
     const METHOD_PUT     = 'PUT';
     const METHOD_DELETE  = 'DELETE';
 
-    /**
-     * @param string      $method
-     * @param string      $uri
-     * @param array       $headers
-     * @param null|string $body
-     *
-     * @return Request
-     */
-    public function createRequest($method, $uri, array $headers = array(), $body = null);
+    public function createRequest(string $method, string $uri, array $headers = array(), string|array|null $body = null): Request;
 
-    /**
-     * @param Request $request
-     *
-     * @return Response
-     */
-    public function doRequest(Request $request);
+    public function doRequest(Request $request): Response;
 
-    /**
-     * @param string      $uri
-     * @param array       $headers
-     * @param null|string $body
-     *
-     * @return Response
-     */
-    public function options($uri, array $headers = array(), $body = null);
+    public function options(string $uri, array $headers = array(), string|array|null $body = null): Response;
 
-    /**
-     * @param string      $uri
-     * @param array       $headers
-     * @param null|string $body
-     *
-     * @return Response
-     */
-    public function head($uri, array $headers = array(), $body = null);
+    public function head(string $uri, array $headers = array(), string|array|null $body = null): Response;
 
-    /**
-     * @param string      $uri
-     * @param array       $headers
-     * @param null|string $body
-     *
-     * @return Response
-     */
-    public function get($uri, array $headers = array(), $body = null);
+    public function get(string $uri, array $headers = array(), string|array|null $body = null): Response;
 
-    /**
-     * @param string      $uri
-     * @param array       $headers
-     * @param null|string $body
-     *
-     * @return Response
-     */
-    public function post($uri, array $headers = array(), $body = null);
+    public function post(string $uri, array $headers = array(), string|array|null $body = null): Response;
 
-    /**
-     * @param string      $uri
-     * @param array       $headers
-     * @param null|string $body
-     *
-     * @return Response
-     */
-    public function put($uri, array $headers = array(), $body = null);
+    public function put(string $uri, array $headers = array(), string|array|null $body = null): Response;
 
-    /**
-     * @param string      $uri
-     * @param array       $headers
-     * @param null|string $body
-     *
-     * @return Response
-     */
-    public function delete($uri, array $headers = array(), $body = null);
+    public function delete(string $uri, array $headers = array(), string|array|null $body = null): Response;
 }

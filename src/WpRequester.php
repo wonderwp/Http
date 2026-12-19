@@ -16,12 +16,7 @@ class WpRequester extends AbstractRequester
     {
     }
 
-    /**
-     * @param Request $request
-     *
-     * @return Response
-     */
-    public function doRequest(Request $request)
+    public function doRequest(Request $request): Response
     {
         $invalid = self::findInvalidRequestPart($request);
         if (null !== $invalid) {
@@ -44,7 +39,7 @@ class WpRequester extends AbstractRequester
      * (same scheme, host and port) keeps the caller's headers and body; a cross-origin one never gets them, so
      * secrets (Authorization, API keys, cookies) never reach another host.
      */
-    protected function followRedirects(string $method, string $url, array $headers, $body, array $args): Response
+    protected function followRedirects(string $method, string $url, array $headers, string|array|null $body, array $args): Response
     {
         $maxRedirects        = (int) ($args['redirection'] ?? self::DEFAULT_REDIRECTS);
         $args['redirection'] = 0;
